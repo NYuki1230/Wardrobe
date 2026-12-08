@@ -23,7 +23,7 @@
 
 ## wardrobe_items テーブル
 
-`id`(text)、`user_id`、`name`、`category`、`brand`、`color`、`size`、`seasons`(text の配列)、`rating`(1〜5)、`purchased_on`(date)、`memo`、`retired`(true / false。既定 false)、採寸の12列(下の表。数値、cm)、`created_at`、`updated_at`
+`id`(text)、`user_id`、`name`、`category`、`brand`、`color`、`size`、`rating`(1〜5)、`purchased_on`(date)、`memo`、`retired`(true / false。既定 false)、採寸の12列(下の表。数値、cm)、`created_at`、`updated_at`
 
 | 列 | 画面の欄名 | 使うカテゴリ |
 |---|---|---|
@@ -47,9 +47,9 @@
 ## 一覧(Items)
 
 - 1点1行。同じ物の色違いや買い足しも、まとめずに1行ずつ(購入日が行ごとに違うため)
-- 行は1行のリスト: 上に Name、下に Brand・Color・Size。購入日は行に出さない。押すと詳細が開き、全項目(採寸、Season、Rating、Purchased、Memo)と Edit・Delete を出す
+- 行は1行のリスト: 上に Name、下に Brand・Color・Size。購入日は行に出さない。押すと詳細が開き、全項目(採寸、Rating、Purchased、Memo)と Edit・Delete を出す
 - 上にカテゴリのボタン(All・Tops・Bottoms・Outer・Shoes・Bag。件数付き)を並べ、押したカテゴリだけを出す
-- その下に検索(Name・Brand・Memo)。Brand・Color・Season・Rating の絞り込みは「Filter」ボタンで開く。Clear Filters で解除する
+- その下に検索(Name・Brand・Memo)。Brand・Color・Rating の絞り込みは「Filter」ボタンで開く。Clear Filters で解除する
 - 並び順の既定は Name 順(A→Z)。「Sort」で Brand 順・Rating 順・Purchased の新しい順に変えられる
 - 表示件数: 開いた直後とカテゴリを押しただけのときは5件と「Show All (件数)」。検索語か Filter が入っているときは、当てはまる物をすべて出す
 - 手放した物(`retired`)は、ふだんの一覧と集計から外す。Filter の「Show Retired」で表示できる
@@ -59,7 +59,7 @@
 
 - Name と Category は必須。空欄なら保存せず、エラーを出す
 - Category は Tops / Bottoms / Outer / Shoes / Bag
-- Season は Spring / Summer / Autumn / Winter から複数選ぶ。4つすべては「All Season」と表示する
+- Season は持たない(261208 に項目ごとやめた。`seasons` 列は `sql/drop_seasons.sql` で削除)
 - Rating は 1〜5。空欄は未評価(Not Rated)
 - Purchased(購入日)は任意。空欄のままでよい
 - 文字の欄の全角の括弧は、半角に直して保存する
@@ -70,8 +70,8 @@
 ## Overview と Insights
 
 - Overview: 持ち物の合計(Items)と、カテゴリごとの件数。手放した物は数えない
-- Insights は2列で4枚: By Category・Top Brands(2件以上のブランド)・By Color・By Season(複数の季節を持つ物は、それぞれに数える)。すべて横棒、多い順(By Season は Spring→Winter の順)
-- 購入年と Rating の集計は作らない
+- Insights は2列で3枚: By Category・Top Brands(2件以上のブランド。行数は By Category と同じ)・By Color。すべて横棒、多い順。最後の1枠は空ける
+- 購入年・Rating・Season の集計は作らない(Season はオールシーズンの物が全季節に数えられ、差が出にくいため。項目ごとやめた)
 
 ## For You
 
@@ -84,7 +84,7 @@
 
 - 旧 Artifact のデータベース(`items`、54 件)を、チャットで JSON に書き出し、`../../Data/Wardrobe Export_261208.json` に置く
 - 取り込みのときに次の形に直す。直した結果は、取り込む前に一覧で見せて確認を取る
-  - `season` のカンマ区切りを配列に。「All Season」は4つすべて
+  - 季節(season)は取り込まない
   - `purchase_date` → `purchased_on`、空文字は `null`、`rating` は数値に
   - Memo の採寸を、採寸の列に移す。「身丈」は着丈、「ワタリ」「わたり幅」は渡り幅、「そで丈」は袖丈として扱う
   - 品番、まれな採寸(ネック・胸囲・胴囲・膝巾)、注記(「出品者採寸」など)は Memo に残す

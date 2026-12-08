@@ -6,26 +6,23 @@ const TABLE = "wardrobe_items";
 const RECS = "wardrobe_recs";
 const APP_NAME = "Wardrobe";
 const CATS = ["Tops", "Bottoms", "Outer", "Shoes", "Bag"];
-const SEASONS = ["Spring", "Summer", "Autumn", "Winter"];
 // 採寸の列と画面の欄名(日本語は例外として CLAUDE.md に記載)
 const MS_TOP = [["length", "着丈"], ["shoulder", "肩幅"], ["body_width", "身幅"], ["sleeve", "袖丈"], ["yuki", "裄丈"]];
 const MS_BOT = [["waist", "ウエスト"], ["hip", "ヒップ"], ["rise", "股上"], ["inseam", "股下"], ["thigh", "渡り幅"], ["hem", "裾幅"], ["total_length", "総丈"]];
 const MS_ALL = [...MS_TOP, ...MS_BOT];
 const msFor = (cat) => (cat === "Tops" || cat === "Outer" ? MS_TOP : cat === "Bottoms" ? MS_BOT : []);
-const FIELDS = ["name", "category", "brand", "color", "size", "seasons", "rating", "purchased_on", "memo", "retired", ...MS_ALL.map(([k]) => k)];
+const FIELDS = ["name", "category", "brand", "color", "size", "rating", "purchased_on", "memo", "retired", ...MS_ALL.map(([k]) => k)];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" }); // 日本時間の YYYY-MM-DD
 const key = (t) => String(t || "").trim().toLowerCase();
-const seasonLabel = (s) => (s.length === 4 ? "All Season" : s.join(", "));
 const num = (n) => (n == null ? "" : String(+n));
 
-// Filter の中の絞り込み。Season は、その季節を含む物を出す
+// Filter の中の絞り込み
 const F = [
   { k: "brand", l: "Brand", get: (v) => [v.brand] },
   { k: "color", l: "Color", get: (v) => [v.color] },
-  { k: "season", l: "Season", get: (v) => v.seasons },
   { k: "rating", l: "Rating", get: (v) => [v.rating ? String(v.rating) : "Not Rated"] },
 ];
 
@@ -102,7 +99,6 @@ function normalize(r) {
   const v = {
     id: String(r.id), name: String(r.name || ""), category: CATS.includes(r.category) ? r.category : "Tops",
     brand: String(r.brand || ""), color: String(r.color || ""), size: String(r.size || ""),
-    seasons: SEASONS.filter((s) => (r.seasons || []).includes(s)),
     rating: r.rating ? +r.rating : 0, purchased_on: r.purchased_on || "", memo: String(r.memo || ""), retired: !!r.retired,
   };
   for (const [k] of MS_ALL) v[k] = r[k] == null || r[k] === "" ? null : +r[k];
@@ -203,8 +199,7 @@ function renderFilters() {
   $("filters").innerHTML = F.map((f) => {
     const opts = [...new Set(p.flatMap(f.get))].filter((o) => o !== "" && o != null);
     opts.sort((a, b) =>
-      f.k === "season" ? SEASONS.indexOf(a) - SEASONS.indexOf(b)
-      : f.k === "rating" ? (a === "Not Rated" ? 1 : b === "Not Rated" ? -1 : b - a)
+      f.k === "rating" ? (a === "Not Rated" ? 1 : b === "Not Rated" ? -1 : b - a)
       : String(a).localeCompare(String(b), "ja"));
     if (sel[f.k] && !opts.includes(sel[f.k])) sel[f.k] = "";
     return `<select data-k="${f.k}" aria-label="${f.l}" class="${sel[f.k] ? "on" : ""}"><option value="">${f.l}</option>${opts.map((o) =>
@@ -222,7 +217,6 @@ function detail(v) {
   const msHtml = ms.length ? `<h4>採寸(cm)</h4>${kv(ms.map(([k, l]) => [l, v[k] == null ? "-" : num(v[k])]), "ms")}` : "";
   const del = confirmDelete === v.id ? "Tap again to delete" : "Delete";
   return `<div class="detail">${msHtml}<h4>Details</h4>${kv([
-    ["Season", v.seasons.length ? seasonLabel(v.seasons) : "-"],
     ["Rating", v.rating ? String(v.rating) : "Not Rated"],
     ["Purchased", v.purchased_on || "-"],
     ["Status", v.retired ? "Retired" : "Owned"],
@@ -265,11 +259,11 @@ const countBy = (rows, f) => {
 };
 function renderInsights(rows) {
   $("insights").hidden = rows.length === 0;
-  $("byCategory").innerHTML = bars(countBy(rows, (v) => [v.category]), "No items yet.");
-  $("byBrand").innerHTML = bars(countBy(rows, (v) => [v.brand]).filter(([, n]) => n >= 2), "No brand with 2 or more items yet.");
+  const cats = countBy(rows, (v) => [v.category]);
+  $("byCategory").innerHTML = bars(cats, "No items yet.");
+  // Top Brands は、By Category と同じ行数まで(高さをそろえるため)
+  $("byBrand").innerHTML = bars(countBy(rows, (v) => [v.brand]).filter(([, n]) => n >= 2).slice(0, Math.max(cats.length, 1)), "No brand with 2 or more items yet.");
   $("byColor").innerHTML = bars(countBy(rows, (v) => [v.color]), "No colors yet.");
-  // 季節は Spring から Winter の順。複数の季節を持つ物は、それぞれに数える
-  $("bySeason").innerHTML = bars(SEASONS.map((s) => [s, rows.filter((v) => v.seasons.includes(s)).length]), "No items yet.");
 }
 
 /* ---------- フォーム ---------- */
@@ -281,12 +275,11 @@ function syncMs() {
   $("msTop").hidden = !(c === "Tops" || c === "Outer");
   $("msBot").hidden = c !== "Bottoms";
 }
-const seasonBoxes = () => [...document.querySelectorAll('input[name="season"]')];
 
 function openForm(id) {
   const it = id ? items.find((x) => x.id === id) : null;
   editId = it ? it.id : null;
-  const v = it || { category: cat || "", seasons: [] };
+  const v = it || { category: cat || "" };
   $("iName").value = v.name || "";
   $("iCategory").value = v.category || "";
   $("iBrand").value = v.brand || "";
@@ -295,7 +288,6 @@ function openForm(id) {
   $("iRating").value = v.rating ? String(v.rating) : "";
   $("iPurchased").value = v.purchased_on || "";
   syncDates();
-  seasonBoxes().forEach((b) => (b.checked = (v.seasons || []).includes(b.value)));
   for (const [k] of MS_ALL) $("m_" + k).value = v[k] == null ? "" : num(v[k]);
   syncMs();
   $("iMemo").value = v.memo || "";
@@ -316,7 +308,6 @@ async function save(e) {
   const category = $("iCategory").value;
   const v = {
     name: clean($("iName").value), category, brand: clean($("iBrand").value), color: clean($("iColor").value), size: clean($("iSize").value),
-    seasons: seasonBoxes().filter((b) => b.checked).map((b) => b.value),
     rating: $("iRating").value ? +$("iRating").value : null, purchased_on: $("iPurchased").value || null,
     memo: clean($("iMemo").value), retired: $("iRetiredItem").checked,
   };
@@ -372,7 +363,6 @@ function toRow(r) {
   const s = (x) => clean(String(x ?? ""));
   const row = {
     id: s(r.id), name: s(r.name), category: s(r.category), brand: s(r.brand), color: s(r.color), size: s(r.size),
-    seasons: SEASONS.filter((x) => (Array.isArray(r.seasons) ? r.seasons : []).includes(x)),
     rating: r.rating ? +r.rating : null, purchased_on: r.purchased_on || null, memo: s(r.memo), retired: !!r.retired,
   };
   for (const [k] of MS_ALL) row[k] = r[k] == null || r[k] === "" ? null : +r[k];
