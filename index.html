@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wardrobe</title>
+<meta name="theme-color" content="#141414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wardrobe">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Zen+Maru+Gothic:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+
+<header class="top"><div class="bar"><h1>Wardrobe</h1><span class="cap" id="barNote"></span></div></header>
+
+<main>
+<div id="banner" aria-live="polite"></div>
+
+<!-- ログイン -->
+<section id="auth" hidden>
+ <div class="card">
+  <h2>Sign In</h2>
+  <p class="cap">Enter your email and password.</p>
+  <form id="loginForm" class="stack" novalidate>
+   <div class="field"><label for="iEmail">Email</label><input id="iEmail" type="email" autocomplete="username" inputmode="email" required></div>
+   <div class="field"><label for="iPass">Password</label><input id="iPass" type="password" autocomplete="current-password" required></div>
+   <div class="acts"><button class="btn pri" id="bLogin" type="submit">Sign In</button></div>
+  </form>
+ </div>
+</section>
+
+<!-- アプリ本体 -->
+<div id="app" hidden>
+
+ <section class="sec">
+  <h2>Overview</h2>
+  <div class="hero" id="figs"></div>
+ </section>
+
+ <section class="sec" id="log">
+  <h2>Log</h2>
+  <div class="filters" id="qBar"><input id="q" type="search" placeholder="Search Name, Brand, Memo" aria-label="Search Name, Brand, Memo" autocomplete="off"></div>
+  <div class="chips" id="chips" role="group" aria-label="Category"></div>
+  <div class="tools">
+   <button class="btn" id="bFilter" type="button" aria-expanded="false" aria-controls="panel">Filter</button>
+   <select id="sort" aria-label="Sort"><option value="name">Sort: Name</option><option value="brand">Sort: Brand</option><option value="rating">Sort: Rating</option><option value="purchased">Sort: Purchased</option></select>
+  </div>
+  <div id="panel" hidden>
+   <div class="filters" id="filters"></div>
+   <label class="check"><input id="iRetired" type="checkbox"> Show Retired</label>
+   <div class="acts"><button class="btn" id="bClear" type="button">Clear Filters</button></div>
+  </div>
+  <div id="list"></div>
+  <div class="more"><button class="btn" id="more" type="button" hidden></button></div>
+  <p class="cap" id="cnt" style="margin-top:12px"></p>
+ </section>
+
+ <section class="sec" id="insights" hidden>
+  <h2>Insights</h2>
+  <div class="two">
+   <div class="card"><h3>By Category</h3><div class="bars w" id="byCategory"></div></div>
+   <div class="card"><h3>Top Brands</h3><div class="bars w" id="byBrand"></div></div>
+   <div class="card"><h3>By Color</h3><div class="bars w" id="byColor"></div></div>
+   <div class="card"><h3>By Season</h3><div class="bars w" id="bySeason"></div></div>
+  </div>
+ </section>
+
+ <section class="sec" id="forYou" hidden>
+  <div class="card"><details>
+   <summary>For You <span class="cap" id="forYouDate"></span></summary>
+   <div id="forYouBody"></div>
+  </details></div>
+ </section>
+
+ <footer class="foot">
+  <button type="button" id="bRecs">Update For You</button>
+  <span aria-hidden="true">·</span>
+  <button type="button" id="bImport">Import JSON</button>
+  <span aria-hidden="true">·</span>
+  <button type="button" id="bExport">Export JSON</button>
+  <span aria-hidden="true">·</span>
+  <button type="button" id="bOut">Sign Out</button>
+  <input id="iImport" type="file" accept="application/json,.json">
+ </footer>
+</div>
+</main>
+
+<button class="btn pri fab" id="bAdd" type="button" hidden>+ Add Item</button>
+
+<!-- 追加・編集フォーム -->
+<dialog id="dlg">
+ <form id="itemForm" autocomplete="off" novalidate>
+  <h2 id="fTitle">Add Item</h2>
+  <div class="form">
+   <div class="field wide"><label for="iName">Name <span class="req">(Required)</span></label><input id="iName" maxlength="200" required></div>
+   <div class="field"><label for="iCategory">Category <span class="req">(Required)</span></label><select id="iCategory"><option value="">-</option><option>Tops</option><option>Bottoms</option><option>Outer</option><option>Shoes</option><option>Bag</option></select></div>
+   <div class="field"><label for="iBrand">Brand</label><input id="iBrand" maxlength="100" list="dlBrand"></div>
+   <div class="field"><label for="iColor">Color</label><input id="iColor" maxlength="40" list="dlColor"></div>
+   <div class="field"><label for="iSize">Size</label><input id="iSize" maxlength="40"></div>
+   <div class="field"><label for="iRating">Rating</label><select id="iRating"><option value="">Not Rated</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
+   <div class="field"><label for="iPurchased">Purchased</label><input id="iPurchased" type="date" placeholder="Select date"></div>
+   <div class="field wide"><span class="grp" id="lSeason">Season</span><div class="seasons" role="group" aria-labelledby="lSeason">
+    <label class="check"><input type="checkbox" name="season" value="Spring"> Spring</label>
+    <label class="check"><input type="checkbox" name="season" value="Summer"> Summer</label>
+    <label class="check"><input type="checkbox" name="season" value="Autumn"> Autumn</label>
+    <label class="check"><input type="checkbox" name="season" value="Winter"> Winter</label>
+   </div></div>
+   <div class="wide" id="msTop" hidden><p class="grp">採寸(cm)</p><div class="ms" style="margin-top:12px"><div class="field"><label for="m_length">着丈</label><input id="m_length" type="number" min="0" step="0.01" inputmode="decimal"></div><div class="field"><label for="m_shoulder">肩幅</label><input id="m_shoulder" type="number" min="0" step="0.01" inputmode="decimal"></div><div class="field"><label for="m_body_width">身幅</label><input id="m_body_width" type="number" min="0" step="0.01" inputmode="decimal"></div><div class="field"><label for="m_sleeve">袖丈</label><input id="m_sleeve" type="number" min="0" step="0.01" inputmode="decimal"></div><div class="field"><label for="m_yuki">裄丈</label><input id="m_yuki" type="number" min="0" step="0.01" inputmode="decimal"></div></div></div>
+   <div class="wide" id="msBot" hidden><p class="grp">採寸(cm)</p><div class="ms" style="margin-top:12px"><div class="field"><label for="m_waist">ウエスト</label><input id="m_waist" type="number" min="0" step="0.01" inputmode="decimal"></div><div class="field"><label for="m_hip">ヒップ</label><input id="m_hip" type="number" min="0" step="0.01" inputmode="decimal"></div><div class="field"><label for="m_rise">股上</label><input id="m_rise" type="number" min="0" step="0.01" inputmode="decimal"></div><div class="field"><label for="m_inseam">股下</label><input id="m_inseam" type="number" min="0" step="0.01" inputmode="decimal"></div><div class="field"><label for="m_thigh">渡り幅</label><input id="m_thigh" type="number" min="0" step="0.01" inputmode="decimal"></div><div class="field"><label for="m_hem">裾幅</label><input id="m_hem" type="number" min="0" step="0.01" inputmode="decimal"></div><div class="field"><label for="m_total_length">総丈</label><input id="m_total_length" type="number" min="0" step="0.01" inputmode="decimal"></div></div></div>
+   <div class="field wide"><label for="iMemo">Memo</label><textarea id="iMemo" rows="3" maxlength="500"></textarea></div>
+   <label class="check wide"><input id="iRetiredItem" type="checkbox"> Retired</label>
+  </div>
+  <datalist id="dlBrand"></datalist><datalist id="dlColor"></datalist>
+  <div class="acts">
+   <button class="btn pri" id="bSave" type="submit">Add Item</button>
+   <button class="btn" id="bCancel" type="button">Cancel</button>
+  </div>
+  <div id="formMsg" aria-live="polite"></div>
+ </form>
+</dialog>
+
+<!-- For You の更新(JSON を貼って保存) -->
+<dialog id="dlgRecs">
+ <form id="recsForm" autocomplete="off" novalidate>
+  <h2>Update For You</h2>
+  <p class="cap">Paste the JSON that Claude gave you.</p>
+  <div class="field" style="margin-top:16px"><label for="iRecs">JSON</label><textarea id="iRecs" rows="10" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></div>
+  <div id="recsMsg" aria-live="polite"></div>
+  <div class="acts">
+   <button class="btn pri" id="bRecsSave" type="submit">Save</button>
+   <button class="btn" id="bRecsCancel" type="button">Cancel</button>
+  </div>
+ </form>
+</dialog>
+
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>
