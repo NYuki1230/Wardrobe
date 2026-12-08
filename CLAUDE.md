@@ -2,7 +2,7 @@
 
 持っている服・バッグ・靴を記録する Web アプリ(PWA)。自分専用。ひな形(`../app-template`)から作り、Books・Cinema と同じ見た目と構成にそろえる。
 主な使い道は2つ。手持ちを確かめる・探すことと、買う前に似た物の有無や採寸を見比べること。買った記録の振り返りは集計に任せる。
-画面は1つにまとめる(Overview・Log・Insights・For You を縦に並べ、右下の「+ Add Item」でフォームを開く)。アプリの文言は英語、データの中身は日本語のままでよい。採寸の欄名だけは日本語にする(例外)。
+画面は1つにまとめる(Overview・Items・Insights・For You を縦に並べ、右下の「+ Add Item」でフォームを開く)。アプリの文言は英語、データの中身は日本語のままでよい。採寸の欄名だけは日本語にする(例外)。
 共通のルールは `Resource/App Playbook.md` に従う。ここには、このアプリだけの決めごとを書く。このファイルが Wardrobe の決めごとの原本。
 
 ## 進め方
@@ -44,7 +44,7 @@
 - 旧 Artifact から移した 54 件は、id が `csv001`〜`csv054`
 - 価格・購入店・着用回数・写真の列は持たない
 
-## 一覧(Log)
+## 一覧(Items)
 
 - 1点1行。同じ物の色違いや買い足しも、まとめずに1行ずつ(購入日が行ごとに違うため)
 - 行は1行のリスト: 上に Name、下に Brand・Color・Size。購入日は行に出さない。押すと詳細が開き、全項目(採寸、Season、Rating、Purchased、Memo)と Edit・Delete を出す
@@ -90,8 +90,14 @@
   - 品番、まれな採寸(ネック・胸囲・胴囲・膝巾)、注記(「出品者採寸」など)は Memo に残す
   - 「約」付きの採寸(Non Alcohol Week Sweat)は数字だけを列に移し、Memo に「採寸は約」と残す
   - 表記(「Strech」など)は直さない
-- アプリの「Import JSON」で取り込む。同じ id は二重に入れない
+- アプリの「Import JSON」で取り込む。同じ id は二重に入れない(261208 に取り込み済み)
 - 旧 Artifact はしばらく読み取り用に残す。消すかどうかは後で確認する
+
+## 公開
+
+- 公開済み: `https://nyuki1230.github.io/Wardrobe/`(GitHub: `NYuki1230/Wardrobe`、Public、GitHub Pages)。`design/` と `.claude/` は公開しない(`.gitignore`)
+- 変更したら、コミットして GitHub Desktop で Push する。1〜2分で反映される
+- 54件は 261208 に「Import JSON」で取り込み済み
 
 ## 今後の候補(今回は作らない)
 
