@@ -70,7 +70,10 @@
 ## Overview と Insights
 
 - Overview: 持ち物の合計(Items)と、カテゴリごとの件数。手放した物は数えない
-- Insights は2列で3枚: By Category・Top Brands(2件以上のブランド。行数は By Category と同じ)・By Color。すべて横棒、多い順。最後の1枠は空ける
+- Insights は縦に並べる。上から ①Top Brands(2件以上のブランド。横幅いっぱい)②By Category と By Color を横並び(スマホは縦積み)③Category by Color の表
+- ①〜② は横棒、多い順。By Color は By Category と同じ行数(上位5色)までにそろえる
+- ③ Category by Color: 縦がカテゴリ(Tops・Bottoms・Outer・Shoes・Bag)、横が色(件数の多い順)。右端と最下行に Total を出し、右下の角は全体の合計。0 は「-」。見出しの Multicolor は「Multi」と短く表示する(データの色名は Multicolor のまま)。スマホは表だけ横スクロール
+- ③ の濃淡は、暗いグレー(#2a2a2b)から青(#1227fd)へのグラデーションで件数を表し、数字は白。Revolut の「グラデーションは文字の載らない装飾だけ」の例外として、白文字が読める範囲(暗い側から青まで)に限って使う。Total のマスには色を付けない
 - 購入年・Rating・Season の集計は作らない(Season はオールシーズンの物が全季節に数えられ、差が出にくいため。項目ごとやめた)
 
 ## For You

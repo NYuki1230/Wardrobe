@@ -1,5 +1,5 @@
 // 画面の部品だけを控えておく。データ(Supabase)は保存しない。
-const CACHE = "wardrobe-v1";
+const CACHE = "wardrobe-v2";
 const ASSETS = ["./", "index.html", "style.css", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {

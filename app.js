@@ -257,13 +257,30 @@ const countBy = (rows, f) => {
   for (const v of rows) for (const k of f(v)) if (k) m[k] = (m[k] || 0) + 1;
   return Object.entries(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ja"));
 };
+// Category by Color の表。縦=カテゴリ、横=色(多い順)。濃淡は暗いグレー→青
+const cellColor = (n) => {
+  const f = 0.15 + 0.85 * (Math.min(n, 6) - 1) / 5, a = [0x2a, 0x2a, 0x2b], b = [0x12, 0x27, 0xfd];
+  return "#" + a.map((x, i) => Math.round(x + (b[i] - x) * f).toString(16).padStart(2, "0")).join("");
+};
+function colorTable(rows, colors) {
+  const cell = (n) => (n ? `<span class="hv" style="background:${cellColor(n)}">${n}</span>` : `<span class="z">-</span>`);
+  const head = colors.map(([c]) => `<span class="h" title="${esc(c)}">${c === "Multicolor" ? "Multi" : esc(c)}</span>`).join("");
+  const body = CATS.map((cat) => {
+    const r = rows.filter((v) => v.category === cat);
+    return `<span class="l">${cat}</span>` + colors.map(([c]) => cell(r.filter((v) => v.color === c).length)).join("") + `<span class="t">${r.length}</span>`;
+  }).join("");
+  const foot = `<span class="l">Total</span>` + colors.map(([, n]) => `<span class="t">${n}</span>`).join("") + `<span class="t">${rows.length}</span>`;
+  return `<div class="xg" style="--n:${colors.length}"><span></span>${head}<span class="h">Total</span>${body}${foot}</div>`;
+}
 function renderInsights(rows) {
   $("insights").hidden = rows.length === 0;
   const cats = countBy(rows, (v) => [v.category]);
+  const colors = countBy(rows, (v) => [v.color]);
+  const n = Math.max(cats.length, 1); // By Category と同じ行数にそろえる
   $("byCategory").innerHTML = bars(cats, "No items yet.");
-  // Top Brands は、By Category と同じ行数まで(高さをそろえるため)
-  $("byBrand").innerHTML = bars(countBy(rows, (v) => [v.brand]).filter(([, n]) => n >= 2).slice(0, Math.max(cats.length, 1)), "No brand with 2 or more items yet.");
-  $("byColor").innerHTML = bars(countBy(rows, (v) => [v.color]), "No colors yet.");
+  $("byBrand").innerHTML = bars(countBy(rows, (v) => [v.brand]).filter(([, c]) => c >= 2).slice(0, n), "No brand with 2 or more items yet.");
+  $("byColor").innerHTML = bars(colors.slice(0, n), "No colors yet.");
+  $("colorTable").innerHTML = colors.length ? colorTable(rows, colors) : '<p class="empty">No colors yet.</p>';
 }
 
 /* ---------- フォーム ---------- */
